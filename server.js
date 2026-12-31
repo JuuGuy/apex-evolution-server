@@ -58,7 +58,9 @@ function damage(atk, vic, amt){
   if (vic.hp<=0){
     vic.dead=true; vic.respawn=3;
     const drop=Math.floor(vic.xp*0.45)+25;
-    for(let i=0;i<12;i++) spawnOrb(clampArena(vic.x+rnd(-90,90)), clampArena(vic.y+rnd(-90,90)), Math.max(5,Math.floor(drop/12)));
+    // Cap total orbs: uncapped death drops grew the live arena to 2846 orbs / ~104KB snapshots.
+    if (orbs.size < ORB_COUNT + 250)
+      for(let i=0;i<12;i++) spawnOrb(clampArena(vic.x+rnd(-90,90)), clampArena(vic.y+rnd(-90,90)), Math.max(5,Math.floor(drop/12)));
     atk.xp += 40 + vic.stage*18; atk.stage = stageOf(atk.xp);
     broadcast({t:'feed', msg:`${atk.name} slew ${vic.name}`});
     broadcast({t:'kill', by:atk.id, victim:vic.id});
